@@ -17,6 +17,12 @@ small{color:var(--m)}.big{font-size:44px;font-weight:800}
 progress{width:100%;height:8px;accent-color:#86ab12}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:var(--c);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
 nav button{margin:0;border:0}nav .on{background:var(--a);color:#1c201d}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:center}
+input[type=date]::-webkit-date-and-time-value{text-align:center}
+input[type=file]{min-width:0;font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.r>div{min-width:0}.r button{flex:0 0 44px;height:44px;align-self:center}
+nav button{min-width:0}
 </style></head><body><main id="v"></main><nav id="n"></nav>
 <script>
 const BOOT=/*BOOT*/null, KEY='tempo-v1';
@@ -80,7 +86,7 @@ function render(){
  }
  if(tab=='Sport'){
   const n=(S.set.start||1)+S.sport.length,type=ORDER[S.sport.length%3];
-  const c=S.cur||{sets:{}};h+=`<section><small>Chrono depuis la dernière série</small><div class="big" id="chr">${clock()}</div></section><section><h2>Séance ${n}, ${type}</h2>${PLAN[type].map((e,i)=>`<div class="r"><div style="flex:1">${'ABCDEFGH'[i]}. ${e}<br><small>${c.sets[i]||0} série(s) faite(s)</small></div><button data-a="less" data-i="${i}" aria-label="Retirer une série">−</button><button class="go" data-a="more" data-i="${i}" aria-label="Valider une série">✓</button></div>`).join('')}${field('act','Calories actives estimées (facultatif)')}<button class="go" data-a="done">Séance terminée aujourd’hui</button></section>
+  const c=S.cur||{sets:{}};h+=`<section><small>Chrono depuis la dernière série</small><div class="big" id="chr">${clock()}</div></section><section><h2>Séance ${n}, ${type}</h2>${PLAN[type].map((e,i)=>`<div class="r"><div style="flex:1">${'ABCDEFGH'[i]}. ${e.replace(/ (\d × [\d–]+)/,'<br><small>$1</small>')}<br><small>${c.sets[i]||0} série(s) faite(s)</small></div><button data-a="less" data-i="${i}" aria-label="Retirer une série">−</button><button class="go" data-a="more" data-i="${i}" aria-label="Valider une série">✓</button></div>`).join('')}${field('act','Calories actives estimées (facultatif)')}<button class="go" data-a="done">Séance terminée aujourd’hui</button></section>
   <section><h2>Historique</h2>${S.sport.slice().reverse().map(x=>`<div class="r"><span>${x.n}. ${x.type} <small>${x.d.split('-').reverse().join('/')}</small></span><span>${fr(x.kcal)} kcal</span></div>`).join('')}</section>`;
  }
  v.innerHTML=h;n.innerHTML=['Bilan','Nutrition','Sport'].map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
