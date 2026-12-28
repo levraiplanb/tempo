@@ -63,10 +63,12 @@ const calc=d=>{const o={name:d.name,q:d.q};K.forEach((k,i)=>o[k]=d.f>=0&&d.q!=nu
 const items=()=>S.food.filter(x=>x.d==day);
 const sum=k=>{const a=items().map(x=>x[k]).filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0):null};
 const gauges=()=>K.map((k,i)=>{const t=S.set[SK[i]],v=sum(k),miss=items().some(x=>x[k]==null);return`<div class="r"><div style="flex:1">${L[i]}${t?`<progress max="${t}" value="${v||0}"></progress>`:''}</div><b>${fr(v)}${t?' / '+fr(t):''} ${i?'g':'kcal'}${miss?' <small>partiel</small>':''}</b></div>`}).join('');
-const PLAN={PULL:['Tractions neutres 4 × 6–10','Tirage horizontal 3 × 8–12','Pullover 2 × 12–15','Face pull 3 × 12–15','Curl marteau 3 × 8–12','Curl bayésien 2 × 10–15','Hip thrust 3 × 8–12'],
-UPPER:['Tractions 3 × 6–10','Incliné haltères 3 × 8–12','Rowing 3 × 8–12','Élévations latérales 3 × 12–15','Dips 2 × 8–12','Triceps corde 2 × 10–15','Curl corde 2 × 10–12','Presse légère 2 × 10–15'],
-PUSH:['Couché Smith 4 × 6–10','Incliné haltères 3 × 8–12','Élévations latérales 3 × 12–15','Écartés poulie 2 × 12–15','Triceps au-dessus 3 × 10–15','Leg curl 3 × 10–15']};
-const ORDER=['PULL','UPPER','PUSH'];
+const PLAN={PUSH:['Couché Smith 4 × 6–8','Dips 3 × 6–10','Développé kettlebell, un genou au sol 3 × 8–10','Squat gobelet kettlebell 3 × 8–12','Élévations latérales 4 × 12–15','Triceps corde 2 × 10–15','Curl marteau kettlebell 2 × 10–12'],
+PULL:['Tractions neutres 4 × 5–8','Tirage horizontal 3 × 8–12','Rowing kettlebell, main sur un banc 3 × 8–12','Pont fessier kettlebell 3 × 10–15','Face pull 3 × 12–15','Curl marteau 3 × 8–12'],
+UPPER:['Tractions 3 × 6–10','Incliné Smith 3 × 8–10','Dips 2 × 8–12','Élévations latérales 4 × 12–15','Face pull 2 × 12–15','Curl corde 3 × 10–15','Triceps au-dessus 2 × 10–15'],
+BONUS:['Thruster kettlebell 3 × 8–10','Kettlebell swing 3 × 12–15','Marche du fermier 3 × 30–40 m','Gainage frontal 2 × 30–60 s','Gainage latéral 2 × 20–30 s']};
+const ORDER=['PUSH','PULL','UPPER'];
+const nextType=()=>S.pick||ORDER[S.sport.filter(x=>x.type!='BONUS').length%3];
 const field=(id,label,v)=>`<label><small>${label}</small><input id="${id}" inputmode="decimal" value="${v??''}"></label>`;
 function render(){
  let h=`<h1>${tab}</h1>${alertBox?`<section>${alertBox}</section>`:''}`;
@@ -77,7 +79,7 @@ function render(){
   h+=`<section><small>Solde provisoire (négatif = déficit)</small><div class="big">${fr(bal)} <small>kcal</small></div>${bal==null?'<small>Il faut des repas complets et ta dépense hors sport.</small>':''}
   <div class="r">Apports<b>${fr(inK)}</b></div><div class="r">Dépense hors sport<b>${fr(base)}</b></div><div class="r">Sport actif saisi<b>${sp.length?fr(act):'—'}</b></div></section>
   <section><h2>Nutriments du jour</h2>${gauges()}</section>
-  <section><h2>Mes réglages</h2>${field('dep','Dépense hors sport (kcal/jour)',S.set.dep)}${SK.map((k,i)=>field(k,'Objectif '+L[i].toLowerCase(),S.set[k])).join('')}${field('start','Numéro de ta première séance dans Tempo',S.set.start)}<button class="go" data-a="set">Enregistrer les réglages</button><button data-a="export">Exporter mes données</button><label><small>Restaurer une sauvegarde</small><input type="file" id="imp" accept=".json,application/json"></label></section>`;
+  <section><h2>Mes réglages</h2>${field('dep','Dépense hors sport (kcal/jour)',S.set.dep)}${SK.map((k,i)=>field(k,'Objectif '+L[i].toLowerCase(),S.set[k])).join('')}<button class="go" data-a="set">Enregistrer les réglages</button><button data-a="export">Exporter mes données</button><label><small>Restaurer une sauvegarde</small><input type="file" id="imp" accept=".json,application/json"></label></section>`;
  }
  if(tab=='Nutrition'){
   h+=`<section><h2>Dicte ou écris ton repas</h2><select id="meal">${['Petit déjeuner','Déjeuner','Collation','Dîner'].map(m=>`<option${m==S.meal?' selected':''}>${m}</option>`).join('')}</select><textarea id="txt" rows="3" placeholder="2 œufs, 150 g de riz, 120 g de poulet">${esc(text)}</textarea><small>Touche le micro du clavier, dis la quantité puis l’aliment.</small><button class="go" data-a="parse">Calculer</button></section>`;
@@ -85,8 +87,8 @@ function render(){
   h+=`<section><h2>Mes repas</h2>${items().map(x=>`<div class="r"><div style="flex:1">${esc(x.name)}<br><small>${x.meal}, ${x.q==null?'quantité inconnue':fr(x.q)+' g'}</small></div><b>${fr(x.kcal)}</b><button data-a="del" data-i="${x.id}" aria-label="Supprimer">✕</button></div>`).join('')||'<small>Rien pour ce jour. Dicte ton premier repas.</small>'}</section><section>${gauges()}<small>Valeurs indicatives, à vérifier sur tes étiquettes.</small></section>`;
  }
  if(tab=='Sport'){
-  const n=(S.set.start||1)+S.sport.length,type=ORDER[S.sport.length%3];
-  const c=S.cur||{sets:{}};h+=`<section><small>Chrono depuis la dernière série</small><div class="big" id="chr">${clock()}</div></section><section><h2>Séance ${n}, ${type}</h2>${PLAN[type].map((e,i)=>`<div class="r"><div style="flex:1">${'ABCDEFGH'[i]}. ${e.replace(/ (\d × [\d–]+)/,'<br><small>$1</small>')}<br><small>${c.sets[i]||0} série(s) faite(s)</small></div><button data-a="less" data-i="${i}" aria-label="Retirer une série">−</button><button class="go" data-a="more" data-i="${i}" aria-label="Valider une série">✓</button></div>`).join('')}${field('act','Calories actives estimées (facultatif)')}<button class="go" data-a="done">Séance terminée aujourd’hui</button></section>
+  const n=S.sport.length+1,type=nextType();
+  const c=S.cur||{sets:{}};h+=`<section><small>Chrono depuis la dernière série</small><div class="big" id="chr">${clock()}</div></section><section><h2>Séance ${n}</h2><select id="type" aria-label="Type de séance">${Object.keys(PLAN).map(t=>`<option${t==type?' selected':''}>${t}</option>`).join('')}</select>${PLAN[type].map((e,i)=>`<div class="r"><div style="flex:1">${'ABCDEFGH'[i]}. ${e.replace(/ (\d × [\d–]+(?: [ms])?)$/,'<br><small>$1</small>')}<br><small>${c.sets[type+i]||0} série(s) faite(s)</small></div><button data-a="less" data-i="${i}" aria-label="Retirer une série">−</button><button class="go" data-a="more" data-i="${i}" aria-label="Valider une série">✓</button></div>`).join('')}${field('act','Calories actives estimées (facultatif)')}<button class="go" data-a="done">Séance terminée aujourd’hui</button></section>
   <section><h2>Historique</h2>${S.sport.slice().reverse().map(x=>`<div class="r"><span>${x.n}. ${x.type} <small>${x.d.split('-').reverse().join('/')}</small></span><span>${fr(x.kcal)} kcal</span></div>`).join('')}</section>`;
  }
  v.innerHTML=h;n.innerHTML=['Bilan','Nutrition','Sport'].map(t=>`<button data-t="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
@@ -100,6 +102,7 @@ v.onchange=e=>{const t=e.target,d=t.dataset;
   if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){S=o;broken=false;alertBox='';save();render()}});
  if(t.id=='day'&&t.value){day=t.value;render()}
  if(t.id=='meal')S.meal=t.value;
+ if(t.id=='type'){S.pick=t.value;save();render()}
  if(d.q){draft[d.q].q=num(t.value);render()}
  if(d.k){draft[d.k].k=num(t.value);render()}};
 v.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -107,9 +110,9 @@ v.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datase
  if(a=='drop')draft.splice(b.dataset.i,1);
  if(a=='add'){const meal=$('meal').value;draft.forEach((d,i)=>{const c=calc(d);if(d.f<0)c.kcal=d.k??null;S.food.push({...c,meal,d:day,id:Date.now()+'-'+i})});draft=[];text='';save()}
  if(a=='del'){if(b.textContent!='OK ?'){b.textContent='OK ?';return}S.food=S.food.filter(x=>x.id!=b.dataset.i);save()}
- if(a=='set'){['dep',...SK,'start'].forEach(k=>S.set[k]=num($(k).value));save()}
- if(a=='more'||a=='less'){S.cur=S.cur||{sets:{}};const k=b.dataset.i,s=S.cur.sets;s[k]=Math.max(0,(s[k]||0)+(a=='more'?1:-1));if(a=='more')S.cur.t0=Date.now();save()}
- if(a=='done'){const sets=S.cur?S.cur.sets:{};delete S.cur;S.sport.push({sets,n:(S.set.start||1)+S.sport.length,type:ORDER[S.sport.length%3],d:iso(),kcal:num($('act').value)});save()}
+ if(a=='set'){['dep',...SK].forEach(k=>S.set[k]=num($(k).value));save()}
+ if(a=='more'||a=='less'){S.cur=S.cur||{sets:{}};const k=nextType()+b.dataset.i,s=S.cur.sets;s[k]=Math.max(0,(s[k]||0)+(a=='more'?1:-1));if(a=='more')S.cur.t0=Date.now();save()}
+ if(a=='done'){const sets=S.cur?S.cur.sets:{};const t=nextType();delete S.cur;S.sport.push({sets,n:S.sport.length+1,type:t,d:iso(),kcal:num($('act').value)});delete S.pick;save()}
  if(a=='export'){const f=new File([JSON.stringify(S)],'tempo-'+iso()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}return}
  render()};
